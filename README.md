@@ -1,35 +1,61 @@
-# Spotify Accounts Authentication Examples
+# lyrics-helper-old
 
-This project contains basic demos showing the different OAuth 2.0 flows for [authenticating against the Spotify Web API](https://developer.spotify.com/web-api/authorization-guide/).
+**Archiviert – Vorgänger von new-helper ([github.com/crisin/nesthelper](https://github.com/crisin/nesthelper)).**
+Hier wird nicht mehr entwickelt. Der letzte Commit ist vom 28. August 2025.
 
-These examples cover:
+## Was es war
 
-* Authorization Code flow
-* Client Credentials flow
-* Implicit Grant flow
+Der erste Lyrics Helper: eine einzelne HTML-Seite hinter einem kleinen Express-Server.
+Entstanden aus Spotifys Beispiel für den Authorization-Code-Flow (`web-api-auth-examples`);
+`package.json` trägt noch dessen Namen und Autor.
 
-## Installation
+Nach dem Login mit Spotify kann die Seite (`app/public/index.html`):
 
-These examples run on Node.js. On [its website](http://www.nodejs.org/download/) you can find instructions on how to install it. You can also follow [this gist](https://gist.github.com/isaacs/579814) for a quick and easy way to install Node.js and npm.
+- zum laufenden Song eine Google-Suche „Artist + Titel + lyrics“ in einem neuen Tab öffnen
+  und den Song dabei an eine Playlist anhängen. Die Playlist-ID steht fest im Code.
+- dasselbe für das laufende Album: Google-Suche „Artist + Album + lyrics“
+- zum nächsten oder vorherigen Song springen
+- ein neues Access-Token holen
 
-Once installed, clone the repository and install its dependencies running:
+Lyrics werden nicht gespeichert. Es gibt keine Datenbank und keine Konten außer dem
+Spotify-Login.
 
-    $ npm install
+Der Server (`app/app.js`) hat drei Routen: `/login`, `/callback` und `/refresh_token`.
 
-### Using your own credentials
-You will need to register your app and get your own credentials from the Spotify for Developers Dashboard.
+## Stack
 
-To do so, go to [your Spotify for Developers Dashboard](https://beta.developer.spotify.com/dashboard) and create your application. For the examples, we registered these Redirect URIs:
+- Node.js, Express 4, `request`, `cookie-parser`, `cors`
+- Frontend: statisches HTML mit jQuery, Handlebars und Bootstrap 5 von CDNs
+- Start über `env-cmd`, im Dev-Betrieb mit `nodemon`
+- `app/app.json` (Heroku-Buildpack) und `_config.yml` (Jekyll-Theme) sind Reste früherer
+  Deployments
 
-* http://localhost:8888 (needed for the implicit grant flow)
-* http://localhost:8888/callback
+## Zur Not noch starten
 
-Once you have created your app, replace the `client_id`, `redirect_uri` and `client_secret` in the examples with the ones you get from My Applications.
+```
+yarn install
+yarn dev      # env-cmd -f .env.local nodemon app/app.js
+yarn start    # env-cmd -f .env.prod node app/app.js
+```
 
-## Running the examples
-In order to run the different examples, open the folder with the name of the flow you want to try out, and run its `app.js` file. For instance, to run the Authorization Code example do:
+Danach `http://localhost:8888` öffnen, sofern `PORT` nicht gesetzt ist.
 
-    $ cd authorization_code
-    $ node app.js
+Umgebungsvariablen:
 
-Then, open `http://localhost:8888` in a browser.
+| Variable | Wofür |
+| --- | --- |
+| `HOST` | Basis-URL der App. Daraus wird die Redirect-URI `HOST + /callback`, die auch in der Spotify-App eingetragen sein muss. Steht in `.env.local` und `.env.prod`; beide Dateien sind eingecheckt |
+| `PORT` | Port des Servers, ohne Angabe 8888 |
+
+Client-ID und Client-Secret der Spotify-App liest der Server nicht aus der Umgebung. Sie
+stehen als Konstanten oben in `app/app.js`. Wer den Prototyp mit einer eigenen Spotify-App
+starten will, trägt dort die eigenen Werte ein.
+
+Ob der Start mit heutigen Node-Versionen und der heutigen Spotify-API noch gelingt, ist
+nicht geprüft.
+
+## Branches
+
+- `main` ist der Default-Branch.
+- `render` ist der zuletzt bearbeitete Branch. Er liegt sechs Commits vor `main`
+  (Umstieg auf yarn, Host-URL für ein Deployment).
